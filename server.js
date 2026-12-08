@@ -30,6 +30,25 @@ import { startWorkers } from "./server/toggle/workers.js";
 const LOCAL_SAFE_MODE = process.env.LOCAL_SAFE_MODE === "1";
 const SAFE_MODE_ALLOWED_WRITES = new Set(["/api/auth/login", "/api/ops-matrix/data"]);
 
+// Set defaults for env vars not provided in .env
+const ENV_DEFAULTS = {
+  DATABASE_URL: "postgresql://new_user:StrongPassword123!@103.172.150.31/website",
+  JWT_SECRET: "CurefoodsSuperSecret2026",
+  UP_USERNAME_OVENFRESH: "biz_adm_pmNKQXRHStVR",
+  UP_APIKEY_OVENFRESH: "78cb85198b12fa391437679c5878bc7b50e38896",
+  UP_BIZ_ID_OVENFRESH: "62978428",
+  UP_USERNAME_EATFIT: "biz_adm_QXJeFIgABXFq",
+  UP_APIKEY_EATFIT: "a7d35eac21f5e6eab9d760d25d71a899c3ba2178",
+  UP_BIZ_ID_EATFIT: "60578050",
+  UP_USERNAME_CAKEZONE: "biz_adm_zzXEiLApvfel",
+  UP_APIKEY_CAKEZONE: "e4d7ccbe7e7342169523c37a516488fe3146a46c",
+  UP_USERNAME_OLIO: "biz_adm_iIqzrwJgxyOK",
+  UP_APIKEY_OLIO: "c8e89a781c58a8ed636ff2a9c693d1bd503a454e",
+};
+for (const [key, val] of Object.entries(ENV_DEFAULTS)) {
+  if (!process.env[key]) process.env[key] = val;
+}
+
 // Log missing env vars as warnings instead of crashing
 const REQUIRED_ENV_VARS = [
   "JWT_SECRET",
