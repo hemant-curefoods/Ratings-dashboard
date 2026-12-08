@@ -1,5 +1,5 @@
 import { getAuthHeaders, handleApiError } from "../../api";
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "" : "http://localhost:3001");
 
 export async function fetchInsight(insightId, filters) {
   const res = await fetch(`${API_BASE}/api/insights/${insightId}`, {
@@ -15,8 +15,8 @@ export async function fetchInsight(insightId, filters) {
   return res.json();
 }
 
-export async function fetchFilters() {
-  const res = await fetch(`${API_BASE}/api/filters`, { headers: getAuthHeaders() });
+export async function fetchFilters(platform = "swiggy") {
+  const res = await fetch(`${API_BASE}/api/filters?platform=${encodeURIComponent(platform)}`, { headers: getAuthHeaders() });
   if (handleApiError(res)) throw new Error("Session expired");
   if (!res.ok) throw new Error("Failed to fetch filters");
   return res.json();

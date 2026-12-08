@@ -24,4 +24,9 @@ CFI_website_project.zip
 update_server.tar.gz
 auth_update.tar.gz
 credentials/
-server/reviews/token.json
+
+# Timing tab partner sessions (live logins)
+server/timing/sessions/
+
+# Ratings tab Zomato session (live login)
+server/ratings/sessions/

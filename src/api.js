@@ -1,4 +1,4 @@
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "" : "http://localhost:3001");
 
 export function getAuthHeaders() {
   const token = localStorage.getItem('token');
@@ -14,7 +14,12 @@ export function getAuthHeaders() {
 }
 
 export function handleApiError(res) {
-  if (res.status === 401 || res.status === 403) {
+  // 401 is the token-missing case; 403 is shared by many legitimate
+  // "you're logged in fine, just not allowed to do THIS" responses (e.g.
+  // "Admin access required") that must NOT force a logout — only a 403
+  // carrying X-Session-Invalid (an expired/invalid token, or a now-locked
+  // account) means the session itself is dead and needs a fresh login.
+  if (res.status === 401 || (res.status === 403 && res.headers.get('X-Session-Invalid'))) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     window.location.href = '/';
@@ -23,38 +28,3 @@ export function handleApiError(res) {
   return false;
 }
 
-function handleAuthError(res) {
-  if (res.status === 401) {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.reload();
-  }
-}
-
-export async function toggleStore(location_id, action, brand, store_name) {
-  const res = await fetch(`${API_BASE}/api/toggle`, {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify({ location_id, action, brand, store_name })
-  });
-  
-  handleAuthError(res);
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.error || "Toggle failed");
-  }
-  return data;
-}
-
-export const bulkToggleStores = async (stores, action, filterContext = "") => {
-  const res = await fetch(`${API_BASE}/api/toggle/bulk`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ stores, action, filterContext })
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || 'Bulk toggle failed');
-  }
-  return res.json();
-};
