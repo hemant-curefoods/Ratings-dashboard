@@ -1,5 +1,4 @@
 import express from "express";
-import { Groq } from "groq-sdk";
 import "dotenv/config";
 import path from "path";
 import fs from "fs";
@@ -7,7 +6,14 @@ import { pool } from "./db.js";
 
 const router = express.Router();
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+let _groq = null;
+async function getGroq() {
+  if (!_groq) {
+    const { Groq } = await import("groq-sdk");
+    _groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+  }
+  return _groq;
+}
 const TABLE = "order_reviews";
 
 // Swiggy and Zomato live in separate table pairs (never merged). Zomato's reviews are
@@ -364,6 +370,7 @@ async function fetchLowRatingComments(filters) {
 }
 
 async function callGroq(prompt) {
+  const groq = await getGroq();
   const completion = await groq.chat.completions.create({
     messages: [{ role: "user", content: prompt }],
     model: "llama-3.1-8b-instant",
