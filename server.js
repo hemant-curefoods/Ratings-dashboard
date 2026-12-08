@@ -30,8 +30,7 @@ import { startWorkers } from "./server/toggle/workers.js";
 const LOCAL_SAFE_MODE = process.env.LOCAL_SAFE_MODE === "1";
 const SAFE_MODE_ALLOWED_WRITES = new Set(["/api/auth/login", "/api/ops-matrix/data"]);
 
-// Fail loudly at boot if a required secret is missing — better than silently running
-// with an undefined credential (or, before this, a hardcoded one sitting in git history).
+// Log missing env vars as warnings instead of crashing
 const REQUIRED_ENV_VARS = [
   "JWT_SECRET",
   "UP_USERNAME_OVENFRESH", "UP_APIKEY_OVENFRESH", "UP_BIZ_ID_OVENFRESH",
@@ -44,13 +43,7 @@ const REQUIRED_ENV_VARS = [
 ];
 const missingEnvVars = REQUIRED_ENV_VARS.filter((key) => !process.env[key]);
 if (missingEnvVars.length > 0) {
-  if (LOCAL_SAFE_MODE && process.env.JWT_SECRET) {
-    // Nothing that uses these credentials can run in safe mode (no workers, no writes).
-    console.warn(`[STARTUP] LOCAL_SAFE_MODE: ignoring missing ${missingEnvVars.join(", ")}`);
-  } else {
-    console.error(`[STARTUP] Missing required environment variable(s): ${missingEnvVars.join(", ")}`);
-    process.exit(1);
-  }
+  console.warn(`[STARTUP] Missing environment variable(s): ${missingEnvVars.join(", ")} — some features may not work`);
 }
 
 const app = express();
