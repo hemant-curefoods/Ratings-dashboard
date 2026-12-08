@@ -3,6 +3,15 @@
 // Deploy this on AWS.app (free tier)
 // ============================================================
 
+// Polyfill global fetch for Node 16 (Node 18+ has it built-in)
+if (!globalThis.fetch) {
+  const f = await import("node-fetch");
+  globalThis.fetch = f.default;
+  globalThis.Headers = f.Headers;
+  globalThis.Request = f.Request;
+  globalThis.Response = f.Response;
+}
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
